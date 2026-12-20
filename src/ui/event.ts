@@ -601,17 +601,13 @@ export function initEvents(HTML: Elements, BIFM: BigImageFrameManager, FVGM: Ful
         "OPEN",
         (event) => {
           if (event instanceof KeyboardEvent) {
-            const key = parseKey(event);
-            if (key === "enter") {
-              // check focus element is not input Elements
-              const activeElement = document.activeElement as HTMLElement | null;
-              if (activeElement instanceof HTMLInputElement
-                || activeElement instanceof HTMLTextAreaElement
-                || activeElement instanceof HTMLSelectElement
-                || activeElement?.isContentEditable) {
+            const activeElement = document.activeElement as HTMLElement | null;
+            if (activeElement instanceof HTMLInputElement
+              || activeElement instanceof HTMLTextAreaElement
+              || activeElement instanceof HTMLSelectElement
+              || activeElement?.isContentEditable) {
 
-                return;
-              }
+              return;
             }
           }
           EBUS.emit("toggle-main-view", true)
