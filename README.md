@@ -67,8 +67,7 @@ Mainly supported sites:
 1. **`Prerequisites`**: Modern browser (Firefox\Chrome\Edge...)
 1. **`Prerequisites`**: Installed script manager extension [`Violentmonkey`](https://violentmonkey.github.io/) | [`TamperMonkey`](https://www.tampermonkey.net/)
 1. **`Prerequisites`**: An unobstructed network. When the script is installed, the script manager will install some dependencies along with it; click here to check whether you can access [jsdelivr.net](https://cdn.jsdelivr.net), to ensure the script runs properly.
-1. **`Installation Link 1`**: [GreasyFork](https://greasyfork.org/scripts/397848-comic-looms)
-1. **`Installation Link 2`**: Directly visit and install from [here](https://github.com/MapoMagpie/comic-looms/releases/latest/download/comic-looms.user.js)
+1. **`Installation Link`**: Directly visit and install from [here](https://github.com/MapoMagpie/comic-looms/releases/latest/download/comic-looms.user.js)
 
 ## <a name="post-install">🎉 After Installation</a>
 

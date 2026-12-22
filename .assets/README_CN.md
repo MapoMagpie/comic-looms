@@ -65,8 +65,7 @@
 1. **`前置条件`**：现代浏览器(Firefox\Chrome\Edge...)
 1. **`前置条件`**：安装脚本管理器拓展 [`Violentmonkey`](https://violentmonkey.github.io/) | [`TamperMonkey`](https://www.tampermonkey.net/)
 1. **`前置条件`**：通畅的网络，脚本安装时，脚本管理器会同步安装一些依赖，点击此处确认能否访问[jsdelivr.net](https://cdn.jsdelivr.net)，以确保脚本能正常运行。
-1. **`安装地址1`**：[GreasyFork](https://greasyfork.org/scripts/397848-comic-looms)
-1. **`安装地址2`**：直接访问此处进行安装[这里](https://github.com/MapoMagpie/comic-looms/releases/latest/download/comic-looms.user.js)
+1. **`安装地址`**：直接访问此处进行安装[这里](https://github.com/MapoMagpie/comic-looms/releases/latest/download/comic-looms.user.js)
 
 ## <a name="post-install">🎉 安装之后</a>
 
