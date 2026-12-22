@@ -550,7 +550,12 @@ function getMyID(): string | undefined {
 
 function getUserID(): string | undefined {
   const profilebanners = document.querySelector('meta[name="twitter:image"][content]')?.getAttribute("content");
-  return profilebanners?.match(/profile_banners\/(\d+)\//)?.[1]
+  let id = profilebanners?.match(/profile_banners\/(\d+)\//)?.[1]
+  if (id) return id;
+  const anchor = document.querySelector<HTMLAnchorElement>("a[href*='/i/connect_people?user_id=']");
+  id = anchor?.href.match(/user_id=(\d+)/)?.[1];
+  if (id) return id;
+  return undefined;
 }
 // authorization: "Bearer AAAAAAAAAAAAAAAAAAAAANRILgAAAAAAnNwIzUejRCOuH5E6I8xnZz4puTs%3D1Zv7ttfk8LF81IUq16cHjhLTvJu4FA33AGWWjCpTnA"
 // "cache-control": "no-cache"
@@ -732,7 +737,7 @@ async function sendAction(queryId: string, operation: TweetOperation, tweetID: s
 ADAPTER.addSetup({
   name: "Twitter | X",
   workURLs: [
-    /(\/x|twitter).com\/(?!(explore|notifications|messages|jobs|lists)$|i\/(?!list)|search\?)\w+/
+    /x\.com\/(?!(explore|notifications|messages|jobs|lists)$|i\/(?!list)|\w+\/status|search\?)\w+/
   ],
   match: ["https://x.com/*"],
   constructor: () => new TwitterMatcher(),
