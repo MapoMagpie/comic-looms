@@ -15,5 +15,8 @@ export function keepReaderFocusOnMouse(control: HTMLElement, restore: () => void
   control.addEventListener("mouseup", event => {
     if (event.button === 0) restore();
   });
-  control.addEventListener("click", restore);
+  control.addEventListener("click", event => {
+    // Keyboard and assistive-technology activation has detail === 0.
+    if (event.detail > 0) restore();
+  });
 }

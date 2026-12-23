@@ -123,7 +123,9 @@ export class AnimationControl {
     // Mouse/touch scrubbing returns to the reader after the gesture, while
     // keyboard users can keep the native slider focused.
     progress.addEventListener("pointerup", this.restoreReaderFocus);
-    progress.addEventListener("click", this.restoreReaderFocus);
+    progress.addEventListener("click", event => {
+      if (event.detail > 0) this.restoreReaderFocus();
+    });
     this.label = document.createElement("span");
     bar.append(button, progress, this.label);
     for (const name of ["click", "dblclick", "pointerdown", "mousedown", "wheel", "keydown"]) {

@@ -29,9 +29,10 @@ async function harness() {
   const {VideoControl} = await load('src/ui/video-control.ts', {...globals,...focus,...progress}, 'VideoControl');
   const {AnimationControl} = await load('src/ui/animation-control.ts', {...globals,...focus}, 'AnimationControl');
   const restore = () => focus.focusReaderSurface(reader);
-  const mouse = (target,type='mousedown') => {
+  const mouse = (target,type='mousedown',detail=type === 'click' ? 1 : 0) => {
     const event = new window.Event(type,{bubbles:true,cancelable:true});
     Object.defineProperty(event,'button',{value:0});
+    Object.defineProperty(event,'detail',{value:detail});
     target.dispatchEvent(event);return event;
   };
   return {document,window,root,reader,input,VideoControl,AnimationControl,restore,mouse,setActive:v=>active=v,active:()=>active,restores:()=>restores};
@@ -46,7 +47,12 @@ test('video play, mute and progress controls return mouse focus to the reader',a
   for(const button of [control.ui.playBTN,control.ui.volumeBTN]){
     h.setActive(button);assert.equal(h.mouse(button).defaultPrevented,true);
     h.mouse(button,'mouseup');assert.equal(h.active(),h.reader);
-    h.setActive(button);button.click();assert.equal(h.active(),h.reader);
+    h.setActive(button);h.mouse(button,'click');assert.equal(h.active(),h.reader);
+    // Enter/Space and assistive-technology activation produce detail === 0.
+    h.setActive(button);const previousCalls=plays+pauses;const previousMuted=video.muted;
+    h.mouse(button,'click',0);assert.equal(h.active()===button,true,"keyboard click should keep video toolbar focus");
+    if(button===control.ui.playBTN)assert.ok(plays+pauses>previousCalls);
+    else assert.equal(video.muted,!previousMuted);
   }
   for(const bar of [control.ui.progress,control.ui.volumeProgress]){
     h.setActive(bar);h.mouse(bar,'mouseup');assert.equal(h.active(),h.reader);
@@ -57,11 +63,14 @@ test('video play, mute and progress controls return mouse focus to the reader',a
 
 test('animation mouse controls return focus, keyboard slider input does not',async()=>{
   const h=await harness();const img=h.document.createElement('img');h.reader.append(img);
-  const anim=new h.AnimationControl(img,h.root,h.restore);anim.count=6;anim.action=()=>{};let sought=-1;anim.seek=i=>{sought=i;};anim.createBar();
-  h.setActive(anim.button);assert.equal(h.mouse(anim.button).defaultPrevented,true);anim.button.click();assert.equal(h.active(),h.reader);
+  const anim=new h.AnimationControl(img,h.root,h.restore);anim.count=6;let toggled=0;anim.action=()=>{toggled++;};let sought=-1;anim.seek=i=>{sought=i;};anim.createBar();
+  h.setActive(anim.button);assert.equal(h.mouse(anim.button).defaultPrevented,true);h.mouse(anim.button,'click');assert.equal(h.active(),h.reader);
+  h.setActive(anim.button);h.mouse(anim.button,'click',0);assert.equal(h.active()===anim.button,true,"keyboard click should keep animation button focus");assert.equal(toggled,2);
   h.setActive(anim.progress);anim.progress.value='3';anim.progress.dispatchEvent(new h.window.Event('input',{bubbles:true}));
   assert.equal(sought,3);assert.equal(h.active(),anim.progress);
+  h.mouse(anim.progress,'click',0);assert.equal(h.active()===anim.progress,true,'keyboard/AT click should keep slider focus');
   anim.progress.dispatchEvent(new h.window.Event('pointerup',{bubbles:true}));assert.equal(h.active(),h.reader);
+  h.setActive(anim.progress);h.mouse(anim.progress,'click');assert.equal(h.active(),h.reader);
   anim.destroy();
 });
 
