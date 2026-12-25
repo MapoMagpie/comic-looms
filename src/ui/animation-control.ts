@@ -1,6 +1,7 @@
 import { i18n } from "../utils/i18n";
 import { clamp } from "../utils/media-action";
 import { AppEventIDInAnimation } from "./event";
+import { keepReaderFocusOnMouse } from "../utils/reader-focus";
 
 // ImageDecoder is not yet included in every TypeScript DOM library.
 interface DecodedImage extends VideoFrame { duration: number | null; }
@@ -38,7 +39,7 @@ export class AnimationControl {
   private src: string;
   private root: HTMLElement;
 
-  constructor(img: HTMLImageElement, root: HTMLElement) {
+  constructor(img: HTMLImageElement, root: HTMLElement, private restoreReaderFocus: () => void) {
     this.img = img;
     this.root = root;
     this.src = img.src;
@@ -111,6 +112,7 @@ export class AnimationControl {
     button.title = i18n.keyboard["video-play-pause"].get();
     button.setAttribute("aria-label", button.title);
     button.addEventListener("click", () => this.action("video-play-pause"));
+    keepReaderFocusOnMouse(button, this.restoreReaderFocus);
     const progress = this.progress = document.createElement("input");
     progress.type = "range";
     progress.min = "0";
@@ -118,6 +120,12 @@ export class AnimationControl {
     progress.step = "1";
     progress.setAttribute("aria-label", "Animation frame");
     progress.addEventListener("input", () => this.seek(Number(progress.value)));
+    // Mouse/touch scrubbing returns to the reader after the gesture, while
+    // keyboard users can keep the native slider focused.
+    progress.addEventListener("pointerup", this.restoreReaderFocus);
+    progress.addEventListener("click", event => {
+      if (event.detail > 0) this.restoreReaderFocus();
+    });
     this.label = document.createElement("span");
     bar.append(button, progress, this.label);
     for (const name of ["click", "dblclick", "pointerdown", "mousedown", "wheel", "keydown"]) {

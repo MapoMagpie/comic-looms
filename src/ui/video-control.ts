@@ -4,6 +4,7 @@ import { evLog } from "../utils/ev-log";
 import { clamp } from "../utils/media-action";
 import onMouse from "../utils/progress-bar";
 import q from "../utils/query-element";
+import { keepReaderFocusOnMouse } from "../utils/reader-focus";
 import { AppEventIDInAnimation } from "./event";
 
 const PLAY_ICON = `<svg width="1.4rem" height="1.4rem" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M106.854 106.002a26.003 26.003 0 0 0-25.64 29.326c16 124 16 117.344 0 241.344a26.003 26.003 0 0 0 35.776 27.332l298-124a26.003 26.003 0 0 0 0-48.008l-298-124a26.003 26.003 0 0 0-10.136-1.994z"/></svg>`;
@@ -36,9 +37,10 @@ export class VideoControl {
   private revealTimer?: ReturnType<typeof setTimeout>;
   private element?: HTMLVideoElement;
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, restoreReaderFocus: () => void) {
     this.root = root;
     this.ui = this.create(this.root);
+    keepReaderFocusOnMouse(this.ui.root, restoreReaderFocus);
     this.flushUI();
   }
 

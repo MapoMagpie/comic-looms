@@ -18,6 +18,7 @@ import { SubData } from "../platform/platform";
 import { AnimationControl } from "./animation-control";
 import { AppEventIDInAnimation } from "./event";
 import { MediaKind } from "../utils/media-action";
+import { focusReaderSurface } from "../utils/reader-focus";
 
 type MediaElement = HTMLImageElement | HTMLVideoElement | HTMLUgoiraElement;
 type ViewportAxis = "x" | "y";
@@ -929,13 +930,14 @@ export class BigImageFrameManager {
     if (!this.visible || this.activeMedia === element) return;
     this.detachMedia();
     this.activeMedia = element;
+    const restoreReaderFocus = () => { if (this.visible) focusReaderSurface(this.root); };
     if (element instanceof HTMLImageElement && element.src.startsWith("blob:")) {
-      this.animationController = new AnimationControl(element, this.html.root);
+      this.animationController = new AnimationControl(element, this.html.root, restoreReaderFocus);
       void this.animationController.init();
     }
     if (element instanceof HTMLVideoElement) {
       if (!this.vidController) {
-        this.vidController = new VideoControl(this.html.root);
+        this.vidController = new VideoControl(this.html.root, restoreReaderFocus);
       }
       this.vidController.attach(element);
     }
