@@ -76,5 +76,6 @@ export const META = [
   "// @grant              GM_getValue",
   "// @grant              GM_setValue",
   "// @grant              unsafeWindow",
+  "// @noframes           ",
   "// ==/UserScript==",
 ].join("\n");
